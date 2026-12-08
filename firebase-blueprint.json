@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "User Public Profile",
+      "description": "Public display fields for an authenticated TripSplit user without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "User Private PII",
+      "description": "Private PII isolated under users/{userId}/private/profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A collaborative group trip with multi-stop route, expenses, and member access lists.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "origin": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "baseCurrency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP", "JPY", "AED", "SGD", "AUD", "CAD"] },
+        "joinCode": { "type": "string", "minLength": 6, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminIds": { "type": "array", "description": "Bounded list (<= 20) of Trip Admin UIDs." },
+        "memberUids": { "type": "array", "description": "Bounded list (<= 50) of authorized member UIDs for secure list queries." },
+        "version": { "type": "integer" },
+        "closedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "origin",
+        "destination",
+        "startDate",
+        "endDate",
+        "baseCurrency",
+        "joinCode",
+        "status",
+        "createdBy",
+        "adminIds",
+        "memberUids",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripInvite": {
+      "title": "Trip Invite",
+      "description": "Join code lookup document mapping an invite code to a tripId without exposing the trips collection.",
+      "type": "object",
+      "properties": {
+        "joinCode": { "type": "string", "minLength": 6, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["joinCode", "tripId", "tripName", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TripMember": {
+      "title": "Trip Member",
+      "description": "Participant in a trip with role, join timestamp, and optional leave timestamp.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "status": { "type": "string", "enum": ["active", "left"] },
+        "joinedAt": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "leftAt": { "type": "string", "maxLength": 40 },
+        "avatarColor": { "type": "string", "maxLength": 24 },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripId", "userId", "name", "role", "status", "joinedAt", "avatarColor", "version", "createdAt", "updatedAt"]
+    },
+    "TripStop": {
+      "title": "Trip Stop",
+      "description": "An ordered stop along a multi-stop route with mode of travel from the previous stop.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "orderIndex": { "type": "integer" },
+        "travelModeFromPrev": { "type": "string", "enum": ["none", "car", "bus", "train", "flight", "bike", "walking", "ferry"] },
+        "plannedArrival": { "type": "string", "maxLength": 40 },
+        "plannedDeparture": { "type": "string", "maxLength": 40 },
+        "durationLabel": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "estimatedTravelMinutes": { "type": "integer" },
+        "version": { "type": "integer" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripId", "name", "orderIndex", "travelModeFromPrev", "plannedArrival", "plannedDeparture", "durationLabel", "notes", "estimatedTravelMinutes", "version", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "TripExpense": {
+      "title": "Trip Expense",
+      "description": "A shared expense in integer minor currency units with deterministic split shares.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "amountCents": { "type": "integer" },
+        "category": { "type": "string", "enum": ["stay", "food", "transport", "activities", "shopping", "other"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "paidByMemberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "splitType": { "type": "string", "enum": ["equal", "exact"] },
+        "isFixedCost": { "type": "boolean" },
+        "participantMemberIds": { "type": "array" },
+        "shares": { "type": "object" },
+        "adminOverrideMemberIds": { "type": "array" },
+        "stopId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tripId",
+        "title",
+        "amountCents",
+        "category",
+        "date",
+        "paidByMemberId",
+        "splitType",
+        "isFixedCost",
+        "participantMemberIds",
+        "shares",
+        "adminOverrideMemberIds",
+        "stopId",
+        "notes",
+        "createdBy",
+        "version",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TripSettlement": {
+      "title": "Trip Settlement",
+      "description": "Recorded settlement transfer marked as completed between two trip members.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromMemberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toMemberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountCents": { "type": "integer" },
+        "settledAt": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "markedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripId", "fromMemberId", "toMemberId", "amountCents", "settledAt", "markedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public user display name and avatar without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Isolated private PII document restricted strictly to the owning user."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Collaborative trips scoped to authorized memberUids."
+    },
+    "/tripInvites/{joinCode}": {
+      "schema": { "$ref": "#/entities/TripInvite" },
+      "description": "Single-document join code lookup table (get only, no list)."
+    },
+    "/trips/{tripId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/TripMember" },
+      "description": "Members of a trip including join/leave timestamps and role."
+    },
+    "/trips/{tripId}/stops/{stopId}": {
+      "schema": { "$ref": "#/entities/TripStop" },
+      "description": "Multi-stop itinerary entries and consecutive travel modes."
+    },
+    "/trips/{tripId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/TripExpense" },
+      "description": "Shared trip expenses with deterministic cent shares."
+    },
+    "/trips/{tripId}/settlements/{settlementId}": {
+      "schema": { "$ref": "#/entities/TripSettlement" },
+      "description": "Marked settlement transfers between members."
+    }
+  }
+}
